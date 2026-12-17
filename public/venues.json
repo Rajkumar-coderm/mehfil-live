@@ -1,0 +1,62 @@
+[
+  {
+    "id": "truck",
+    "emoji": "🚛",
+    "name": "Truck Driver",
+    "title": "ट्रक ड्राइवर",
+    "subtitle": "TRUCK WALA MUSIC",
+    "slogan": "सफ़र में हमसफ़र",
+    "playlist": "PLgObA3pAqvOh87Z03QG8Z4xE-uqlAWSBy",
+    "sky": "linear-gradient(#f4b46a, #e58a4e 45%, #8a432e)",
+    "accent": "#ffb020",
+    "scene": "truck"
+  },
+  {
+    "id": "salon",
+    "emoji": "💈",
+    "name": "Salon",
+    "title": "सैलून",
+    "subtitle": "SALON MUSIC",
+    "slogan": "नया लुक, नए गाने",
+    "playlist": "PLQSN0EC5GK3TSTXo6cz3CO6j0RfKUS6Mb",
+    "sky": "linear-gradient(#6a3556, #2b0f22)",
+    "accent": "#ff5fa2",
+    "scene": "salon"
+  },
+  {
+    "id": "shadi",
+    "emoji": "💍",
+    "name": "Shadi Wala Ghar",
+    "title": "शादी वाला घर",
+    "subtitle": "SHADI WALA MUSIC",
+    "slogan": "शुभ विवाह, शुभ संगीत",
+    "playlist": "PLdooEobbAt_cuL-1A0oHBArYoecioHq__",
+    "sky": "linear-gradient(#2a0a2e, #4b0d1d 60%, #7a1424)",
+    "accent": "#ff9f1c",
+    "scene": "shadi"
+  },
+  {
+    "id": "sagai",
+    "emoji": "💐",
+    "name": "Sagai Wala Ghar",
+    "title": "सगाई वाला घर",
+    "subtitle": "SAGAI WALA MUSIC",
+    "slogan": "रिश्ता पक्का, गाने पक्के",
+    "playlist": "PLp9xWcS92N06cdXBmiPo-3WFOTSbEPIsx",
+    "sky": "linear-gradient(#f7c6d4, #e58fb0 55%, #8d4a7a)",
+    "accent": "#ff8fab",
+    "scene": "sagai"
+  },
+  {
+    "id": "tervi",
+    "emoji": "🪔",
+    "name": "Tervi Wala Ghar",
+    "title": "तेरहवीं",
+    "subtitle": "BHAJAN AUR SHANTI PATH",
+    "slogan": "ॐ शांति शांति शांति",
+    "playlist": "PLbHtf6R5HqJ88TnpP8R5qsymCPLs46YPs",
+    "sky": "linear-gradient(#cfd8e3, #7f93ab 55%, #2c3a4d)",
+    "accent": "#ffd27a",
+    "scene": "tervi"
+  }
+]

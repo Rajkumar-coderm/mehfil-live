@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mehfil Live</title>
+<meta name="description" content="Pick your place and press play. Music for truck drivers, salons, shadi, sagai and tervi, with a live count of people listening.">
+<meta name="theme-color" content="#2a1606">
+<link rel="icon" href="/assets/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/assets/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600&family=Yatra+One&display=swap" rel="stylesheet">
+<style>
+  :root { --accent: #ffb020; --sky: #2a1606; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: "Hind", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: #fff; background: #111; overflow: hidden; -webkit-text-size-adjust: 100%;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+  #bg { position: fixed; inset: 0; background: var(--sky); }
+  #bg.in { animation: fade .7s ease; }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  #bg svg, #bg img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #bg img { object-fit: cover; }
+  #bg::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 30%, rgba(0,0,0,.5)),
+                linear-gradient(to bottom, rgba(0,0,0,.4), transparent 22%, transparent 55%, rgba(0,0,0,.55));
+  }
+
+  .stage {
+    position: fixed; inset: 0; height: 100dvh; display: flex; flex-direction: column;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .glass {
+    background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  }
+
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 20px; position: relative; z-index: 3; }
+  .live { display: flex; align-items: center; gap: 12px; font-size: 1.05rem; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+  .live .sep { width: 1px; height: 18px; background: rgba(255,255,255,.4); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #3ddc84; display: inline-block; margin-right: 6px; }
+  .off .dot { background: #999; }
+  .sw { display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; padding: 9px 16px; font-weight: 500; }
+  .sw:hover { background: rgba(255,255,255,.24); }
+
+  .menu {
+    position: absolute; top: 66px; right: 20px; width: min(320px, calc(100vw - 40px));
+    border-radius: 20px; padding: 8px; background: rgba(24,16,14,.88); list-style: none; margin: 0;
+  }
+  .menu[hidden] { display: none; }
+  .menu button {
+    width: 100%; display: flex; align-items: center; gap: 12px; text-align: left;
+    background: none; border: 0; border-radius: 14px; padding: 11px 12px;
+  }
+  .menu button:hover { background: rgba(255,255,255,.1); }
+  .menu button[aria-current="true"] { background: var(--accent); color: #1a1208; }
+  .menu .emo { font-size: 1.5rem; }
+  .menu .nm { flex: 1; font-weight: 500; }
+  .menu .ct { font-size: .85rem; opacity: .75; }
+
+  .center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 20px; }
+  h1 { font-family: "Yatra One", "Hind", serif; font-weight: 400; font-size: clamp(2.6rem, 9vw, 5.6rem); line-height: 1.1; margin: 0; text-shadow: 0 3px 24px rgba(0,0,0,.55); }
+  .sub { margin: 8px 0 0; font-size: clamp(.78rem, 2.4vw, .95rem); letter-spacing: .38em; text-indent: .38em; color: rgba(255,255,255,.78); text-shadow: 0 1px 8px rgba(0,0,0,.6); }
+  .slogan { text-align: center; margin: 0 20px 14px; font-size: clamp(1.1rem, 3.2vw, 1.6rem); text-shadow: 0 2px 12px rgba(0,0,0,.7); }
+
+  .pill {
+    width: min(760px, calc(100% - 32px)); margin: 0 auto; border-radius: 44px; padding: 14px 22px 14px 14px;
+    display: grid; grid-template-columns: 78px 1fr auto; gap: 16px; align-items: center;
+    background: rgba(20,14,12,.42);
+  }
+  .art { width: 78px; height: 78px; border-radius: 50%; object-fit: cover; background: rgba(255,255,255,.15); }
+  .playing .art { animation: spin 14s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .info { min-width: 0; }
+  .song { font-size: 1.2rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .artist { color: rgba(255,255,255,.75); font-size: .98rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .prog { display: flex; align-items: center; gap: 10px; font-size: .85rem; color: rgba(255,255,255,.8); margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .bar { flex: 1; height: 20px; position: relative; cursor: pointer; }
+  .bar::before { content: ""; position: absolute; left: 0; right: 0; top: 8px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.28); }
+  .fill { position: absolute; left: 0; top: 8px; height: 4px; border-radius: 4px; background: #fff; width: 0; }
+  .ctrl { display: flex; align-items: center; gap: 10px; }
+  .cb { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; }
+  .cb:hover { background: rgba(255,255,255,.28); }
+  .cb.main { width: 54px; height: 54px; background: var(--accent); color: #1a1208; border-color: var(--accent); }
+  .cb.main:hover { filter: brightness(1.08); background: var(--accent); }
+  .cb svg { width: 24px; height: 24px; fill: currentColor; }
+  .cb.main .ic-pause { display: none; }
+  .playing .cb.main .ic-pause { display: block; }
+  .playing .cb.main .ic-play { display: none; }
+
+  .foot { text-align: center; padding: 14px 16px 18px; font-size: .88rem; color: rgba(255,255,255,.72); text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+  #yt { position: fixed; left: -9999px; top: 0; width: 220px; height: 220px; }
+
+  @media (max-width: 640px) {
+    .pill { grid-template-columns: 62px 1fr; border-radius: 30px; padding: 14px; gap: 10px 14px; }
+    .art { width: 62px; height: 62px; }
+    .ctrl { grid-column: 1 / -1; justify-content: center; }
+    .song { font-size: 1.05rem; }
+    .top { padding: 14px; }
+    .menu { right: 14px; top: 60px; }
+    .live .hide-s { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div id="bg" aria-hidden="true"></div>
+
+<div class="stage">
+  <div class="top">
+    <div class="live off" id="live" role="status">
+      <span id="clock">--:--</span><span class="sep hide-s"></span>
+      <span><span class="dot"></span><span id="listeningTxt">connecting</span></span>
+    </div>
+    <button class="sw glass" id="swBtn" aria-haspopup="true" aria-expanded="false" aria-controls="menu">
+      <span id="swEmo" aria-hidden="true">🎶</span><span id="swName">Change place</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <ul class="menu glass" id="menu" hidden aria-label="Choose your place"></ul>
+  </div>
+
+  <main class="center">
+    <h1 id="title">मेहफ़िल लाइव</h1>
+    <p class="sub" id="subtitle">MEHFIL LIVE</p>
+  </main>
+
+  <p class="slogan" id="slogan"></p>
+
+  <section class="pill glass" id="pill" aria-label="Music player">
+    <img class="art" id="art" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">
+    <div class="info">
+      <div class="song" id="song">Press play to start</div>
+      <div class="artist" id="artist">&nbsp;</div>
+      <div class="prog"><span id="cur">0:00</span>
+        <div class="bar" id="bar" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fill" id="fill"></div></div>
+        <span id="dur">0:00</span></div>
+    </div>
+    <div class="ctrl">
+      <button class="cb glass" id="prev" aria-label="Previous song"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zM9.5 12 18 18V6z"/></svg></button>
+      <button class="cb main glass" id="play" aria-label="Play or pause">
+        <svg class="ic-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        <svg class="ic-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+      </button>
+      <button class="cb glass" id="next" aria-label="Next song"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></button>
+    </div>
+  </section>
+
+  <div class="foot">Mehfil Live. Press play once to start the music.</div>
+</div>
+<div id="yt"><div id="player"></div></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/scenes.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var root = document.documentElement;
+  var venues = [], current = null, player = null, playerReady = false, stats = null;
+  var lastPlaying = false, lastVid = '', lastTitle = '';
+  var socket = io();
+  var narrow = window.matchMedia('(max-aspect-ratio: 1/1)');
+
+  /* ---------- clock ---------- */
+  function tick() { $('clock').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }); }
+  tick(); setInterval(tick, 1000);
+
+  /* ---------- live stats ---------- */
+  function emitPlaying(f) { lastPlaying = f; socket.emit('playing', f); $('pill').classList.toggle('playing', f); }
+  socket.on('connect', function () { $('live').classList.remove('off'); if (current) socket.emit('join', current.id); socket.emit('playing', lastPlaying); });
+  socket.on('disconnect', function () { $('live').classList.add('off'); $('listeningTxt').textContent = 'reconnecting'; });
+  socket.on('stats', function (s) { stats = s; renderStats(); });
+
+  function renderStats() {
+    if (!stats) return;
+    $('listeningTxt').textContent = stats.listening + ' listening';
+    venues.forEach(function (v) {
+      var el = document.querySelector('[data-ct="' + v.id + '"]');
+      if (el) el.textContent = ((stats.perVenue[v.id] || {}).listening || 0) + ' listening';
+    });
+  }
+
+  /* ---------- background ---------- */
+  function drawBg(v) {
+    var bg = $('bg');
+    root.style.setProperty('--sky', v.sky);
+    root.style.setProperty('--accent', v.accent);
+    if (v.image) bg.innerHTML = '<img alt="" src="' + v.image + '">';
+    else bg.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + vb() + '" preserveAspectRatio="xMidYMax slice">' + (window.SCENES[v.scene] ? window.SCENES[v.scene]() : '') + '</svg>';
+    bg.classList.remove('in'); void bg.offsetWidth; bg.classList.add('in');
+  }
+  function vb() { return narrow.matches ? '380 0 840 900' : '0 0 1600 900'; }
+  narrow.addEventListener('change', function () { var s = document.querySelector('#bg svg'); if (s) s.setAttribute('viewBox', vb()); });
+
+  /* ---------- venues ---------- */
+  function buildMenu() {
+    var ul = $('menu');
+    venues.forEach(function (v) {
+      var li = document.createElement('li'); li.style.listStyle = 'none';
+      var b = document.createElement('button'); b.type = 'button'; b.dataset.id = v.id;
+      b.innerHTML = '<span class="emo" aria-hidden="true">' + v.emoji + '</span><span class="nm">' + v.name + '</span><span class="ct" data-ct="' + v.id + '">0 listening</span>';
+      b.addEventListener('click', function () { toggleMenu(false); selectVenue(v.id, true); });
+      li.appendChild(b); ul.appendChild(li);
+    });
+  }
+  function toggleMenu(open) {
+    var m = $('menu');
+    m.hidden = !open;
+    $('swBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  $('swBtn').addEventListener('click', function (e) { e.stopPropagation(); toggleMenu($('menu').hidden); });
+  document.addEventListener('click', function (e) { if (!$('menu').contains(e.target)) toggleMenu(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { toggleMenu(false); $('swBtn').focus(); } });
+
+  function selectVenue(id, autoplay) {
+    var v = venues.filter(function (x) { return x.id === id; })[0];
+    if (!v) return;
+    var changed = !current || current.id !== v.id;
+    current = v;
+    try { localStorage.setItem('mehfil-venue', v.id); } catch (e) {}
+    drawBg(v);
+    $('title').textContent = v.title; $('subtitle').textContent = v.subtitle; $('slogan').textContent = v.slogan;
+    $('swEmo').textContent = v.emoji; $('swName').textContent = v.name;
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', '#1a1208');
+    document.querySelectorAll('.menu button').forEach(function (b) { b.setAttribute('aria-current', b.dataset.id === v.id ? 'true' : 'false'); });
+    if (changed) { emitPlaying(false); socket.emit('join', v.id); startPlaylist(autoplay); }
+  }
+
+  /* ---------- YouTube player ---------- */
+  var apiReady = false;
+  var BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+
+  // Build a fresh player for the chosen place, so the old playlist can never stay loaded.
+  function startPlaylist(autoplay) {
+    if (!apiReady || !current) return;
+    var mine = current;
+    if (player) { try { player.destroy(); } catch (e) {} }
+    player = null; playerReady = false;
+    $('yt').innerHTML = '<div id="player"></div>';
+    lastVid = ''; lastTitle = '';
+    $('song').textContent = 'Loading ' + mine.name + ' songs...';
+    $('artist').innerHTML = '&nbsp;';
+    $('art').src = BLANK;
+    $('cur').textContent = '0:00'; $('dur').textContent = '0:00'; $('fill').style.width = '0';
+
+    var p = new YT.Player('player', {
+      width: '220', height: '220',
+      playerVars: { listType: 'playlist', list: mine.playlist, autoplay: autoplay ? 1 : 0, rel: 0, playsinline: 1, controls: 0 },
+      events: {
+        onReady: function () { if (p === player) playerReady = true; },
+        onStateChange: function (e) { if (p === player) emitPlaying(e.data === YT.PlayerState.PLAYING); },
+        onError: function (e) {
+          if (p !== player) return;
+          if ([100, 101, 150].indexOf(e.data) !== -1) { $('artist').textContent = 'This song cannot play here. Skipping.'; p.nextVideo(); }
+          else if (e.data === 2 || e.data === 5) $('artist').textContent = 'This playlist could not be loaded. Check its ID in venues.json.';
+          else $('artist').textContent = 'Player error. Check your internet and try again.';
+        }
+      }
+    });
+    player = p;
+  }
+  window.onYouTubeIframeAPIReady = function () { apiReady = true; startPlaylist(false); };
+  var tag = document.createElement('script'); tag.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(tag);
+
+  function fmt(s) { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+  setInterval(function () {
+    if (!playerReady || !player.getDuration) return;
+    var d = player.getDuration() || 0, t = player.getCurrentTime() || 0;
+    $('cur').textContent = fmt(t); $('dur').textContent = fmt(d);
+    $('fill').style.width = (d ? t / d * 100 : 0) + '%';
+    $('bar').setAttribute('aria-valuenow', d ? Math.round(t / d * 100) : 0);
+    var vd = player.getVideoData && player.getVideoData();
+    if (vd && vd.video_id && (vd.video_id !== lastVid || vd.title !== lastTitle)) {
+      lastVid = vd.video_id; lastTitle = vd.title;
+      $('art').src = 'https://i.ytimg.com/vi/' + vd.video_id + '/mqdefault.jpg';
+      $('song').textContent = vd.title || 'Now playing'; $('artist').textContent = vd.author || '';
+    }
+  }, 500);
+
+  $('play').addEventListener('click', function () {
+    if (!playerReady) return;
+    var st = player.getPlayerState();
+    if (st === YT.PlayerState.PLAYING) player.pauseVideo(); else player.playVideo();
+  });
+  $('prev').addEventListener('click', function () { if (playerReady) player.previousVideo(); });
+  $('next').addEventListener('click', function () { if (playerReady) player.nextVideo(); });
+  $('bar').addEventListener('click', function (e) {
+    if (!playerReady) return;
+    var r = this.getBoundingClientRect();
+    player.seekTo((e.clientX - r.left) / r.width * (player.getDuration() || 0), true);
+  });
+  $('bar').addEventListener('keydown', function (e) {
+    if (!playerReady) return;
+    if (e.key === 'ArrowRight') player.seekTo(player.getCurrentTime() + 5, true);
+    if (e.key === 'ArrowLeft') player.seekTo(Math.max(0, player.getCurrentTime() - 5), true);
+  });
+
+  /* ---------- boot ---------- */
+  fetch('/venues.json').then(function (r) { return r.json(); }).then(function (list) {
+    venues = list; buildMenu();
+    var saved = null; try { saved = localStorage.getItem('mehfil-venue'); } catch (e) {}
+    selectVenue(venues.some(function (v) { return v.id === saved; }) ? saved : venues[0].id, false);
+    renderStats();
+  }).catch(function () { $('song').textContent = 'Could not load places. Please refresh the page.'; });
+})();
+</script>
+</body>
+</html>
